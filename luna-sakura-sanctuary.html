@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Luna</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Quicksand:wght@400;500;600;700&display=swap');
+:root{--navy:#0B1E3D;--dark:#071426;--sakura:#FFB7C5;--sakura-soft:#ffd6df;--gold:#E8C9A0;--glass:rgba(255,255,255,0.06);--gb:rgba(255,255,255,0.14);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Quicksand',sans-serif;color:#fff;background:var(--dark);}
+.serif{font-family:'Cormorant Garamond',serif;}
+#app{position:relative;min-height:680px;height:680px;border-radius:18px;overflow:hidden;
+  background:radial-gradient(ellipse at 30% -10%,#16305c 0%,var(--navy) 45%,var(--dark) 100%);}
+/* petals */
+.petal-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+#pb{z-index:1;}#pf{z-index:6;}
+.petal{position:absolute;top:-5%;border-radius:60% 0 60% 0;
+  background:linear-gradient(135deg,var(--sakura),var(--sakura-soft));
+  animation:fall linear infinite;}
+@keyframes fall{0%{transform:translateY(-5%) translateX(0) rotate(0deg);}
+  100%{transform:translateY(700px) translateX(var(--d,40px)) rotate(360deg);}}
+.spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.4;animation:twinkle 3s ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:.05;}50%{opacity:.7;}}
+/* welcome */
+#welcome{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(11,30,61,.5),var(--dark) 80%);transition:opacity 1s;}
+#welcome h1{font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:var(--sakura);text-shadow:0 0 18px rgba(255,183,197,.5);}
+#welcome p{opacity:.8;margin-top:6px;font-size:.95rem;}
+/* layout */
+.shell{position:relative;z-index:5;display:flex;height:680px;}
+nav{width:174px;flex-shrink:0;background:var(--glass);backdrop-filter:blur(14px);
+  border-right:1px solid var(--gb);padding:16px 10px;display:flex;flex-direction:column;gap:3px;}
+.brand{font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--sakura);text-align:center;margin-bottom:14px;}
+nav button{background:none;border:none;color:#fff;opacity:.72;text-align:left;padding:9px 11px;border-radius:10px;
+  font-family:'Quicksand',sans-serif;font-size:.84rem;cursor:pointer;transition:all .2s;display:flex;gap:7px;align-items:center;}
+nav button:hover{background:rgba(255,255,255,.07);opacity:1;}
+nav button.active{background:rgba(255,183,197,.15);opacity:1;color:var(--sakura-soft);box-shadow:inset 0 0 0 1px rgba(255,183,197,.25);}
+main{flex:1;overflow-y:auto;padding:24px 28px;}
+.fade-in{animation:fi .5s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(5px);}to{opacity:1;}}
+/* cards */
+.card{background:var(--glass);border:1px solid var(--gb);border-radius:16px;padding:16px;backdrop-filter:blur(10px);
+  box-shadow:0 6px 20px rgba(0,0,0,.22);transition:transform .2s,box-shadow .2s;}
+.card:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(0,0,0,.3);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.gap{margin-bottom:14px;}
+/* form */
+input,textarea,select{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--gb);
+  border-radius:9px;color:#fff;padding:8px 10px;font-family:'Quicksand',sans-serif;font-size:.84rem;outline:none;}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.4);}
+input:focus,textarea:focus{border-color:var(--sakura);}
+input[type=range]{background:none;border:none;padding:0;cursor:pointer;}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.5;}
+select{background:#0c1f42;color:#fff;border-color:rgba(255,255,255,.18);cursor:pointer;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23FFB7C5' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;background-size:11px;padding-right:30px;}
+select:focus{border-color:var(--sakura);background-color:#0e2348;}
+select option{background:#0c1f42;color:#fff;}
+select option:checked{background:#1a3366;color:var(--sakura-soft);}
+/* buttons */
+.btn{background:linear-gradient(135deg,var(--sakura),#f08fa3);border:none;color:#071426;font-weight:700;
+  padding:9px 15px;border-radius:9px;cursor:pointer;font-family:'Quicksand',sans-serif;font-size:.83rem;white-space:nowrap;transition:transform .2s,box-shadow .2s;}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(255,183,197,.35);}
+.ghost{background:transparent;border:1px solid var(--gb);color:#fff;padding:7px 11px;border-radius:8px;cursor:pointer;font-size:.78rem;font-family:'Quicksand',sans-serif;}
+.ghost:hover{border-color:var(--sakura);color:var(--sakura-soft);}
+.icon-btn{background:none;border:none;color:#fff;opacity:.5;cursor:pointer;font-size:.95rem;padding:2px 5px;}
+.icon-btn:hover{opacity:1;color:var(--sakura);}
+/* music pills */
+.mpill{background:none;border:1px solid var(--gb);border-radius:7px;padding:5px 8px;font-size:1.05rem;cursor:pointer;color:#fff;transition:all .18s;}
+.mpill:hover{background:rgba(255,183,197,.12);}
+.mpill.on{background:rgba(255,183,197,.22);border-color:var(--sakura);box-shadow:0 0 8px rgba(255,183,197,.25);}
+/* misc */
+.row{display:flex;align-items:center;gap:10px;}
+.tag{display:inline-block;background:rgba(255,183,197,.18);color:var(--sakura-soft);font-size:.68rem;padding:2px 8px;border-radius:20px;}
+.li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.li:last-child{border:none;}
+.bar-bg{background:rgba(255,255,255,.08);border-radius:20px;height:7px;overflow:hidden;}
+.bar{height:100%;background:linear-gradient(90deg,var(--sakura),var(--gold));border-radius:20px;transition:width .4s;}
+.quote-wrap{text-align:center;padding:24px;}
+.quote-wrap p{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.45rem;}
+.stitle{font-family:'Cormorant Garamond',serif;font-size:1.75rem;color:var(--sakura-soft);margin-bottom:2px;}
+.ssub{opacity:.55;font-size:.83rem;margin-bottom:18px;}
+.empty{opacity:.5;font-size:.83rem;text-align:center;padding:26px 0;}
+/* mood */
+.mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.mbtn2{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;
+  color:#fff;cursor:pointer;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  transition:all .2s;font-family:'Quicksand',sans-serif;}
+.mbtn2:hover{background:rgba(255,183,197,.14);border-color:rgba(255,183,197,.4);transform:translateY(-2px);}
+.mbtn2.on{background:rgba(255,183,197,.22);border-color:var(--sakura);box-shadow:0 0 12px rgba(255,183,197,.3);}
+.mbtn2 .mico{font-size:1.6rem;line-height:1;}
+.mbtn2 .mlbl{font-size:.62rem;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.mbtn2.on .mlbl{opacity:1;color:var(--sakura-soft);}
+.more-btn .mico{font-size:1.3rem;color:var(--sakura-soft);opacity:.8;}
+
+/* SWOT */
+.swot-frame{border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px;background:rgba(255,255,255,.02);}
+.swot-quad{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;}
+.swot-box{border-radius:12px;padding:12px;border:1px solid;}
+.swot-box textarea{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);resize:vertical;font-size:.78rem;}
+.swot-h{font-size:.8rem;font-weight:700;margin-bottom:8px;}
+.swot-s{background:rgba(120,200,150,.08);border-color:rgba(120,200,150,.3);}
+.swot-s .swot-h{color:#8fe0ab;}
+.swot-w{background:rgba(255,170,100,.08);border-color:rgba(255,170,100,.3);}
+.swot-w .swot-h{color:#ffc080;}
+.swot-o{background:rgba(120,180,255,.08);border-color:rgba(120,180,255,.3);}
+.swot-o .swot-h{color:#a0c8ff;}
+.swot-t{background:rgba(255,120,140,.08);border-color:rgba(255,120,140,.3);}
+.swot-t .swot-h{color:#ff95a5;}
+.swot-plan{background:rgba(255,183,197,.08);border:1px solid rgba(255,183,197,.3);border-radius:12px;padding:12px;}
+.swot-plan .swot-h{color:var(--sakura-soft);}
+/* emoji picker */
+.epop{position:fixed;z-index:999;background:rgba(12,28,52,.97);border:1px solid var(--gb);
+  border-radius:12px;padding:8px;width:260px;max-height:200px;overflow-y:auto;
+  display:grid;grid-template-columns:repeat(8,1fr);gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.5);}
+.epop span{cursor:pointer;text-align:center;padding:4px;border-radius:6px;font-size:1rem;}
+.epop span:hover{background:rgba(255,183,197,.2);}
+.ebtn{background:none;border:1px solid var(--gb);border-radius:7px;color:#fff;font-size:.95rem;padding:5px 8px;cursor:pointer;}
+/* chat */
+.chatbox{height:310px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:4px 2px;}
+.bubble{max-width:76%;padding:9px 13px;border-radius:14px;font-size:.84rem;line-height:1.45;}
+.bubble.ai{align-self:flex-start;background:rgba(255,183,197,.13);border:1px solid rgba(255,183,197,.24);}
+.bubble.me{align-self:flex-end;background:rgba(255,255,255,.09);}
+/* gallery */
+.ggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.ggrid img{width:100%;height:90px;object-fit:cover;border-radius:9px;}
+.uplabel{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--gb);border-radius:9px;
+  padding:8px 12px;cursor:pointer;font-size:.8rem;opacity:.82;}
+.uplabel:hover{opacity:1;border-color:var(--sakura);}
+/* achievements */
+.ach{text-align:center;}
+.ach .ico{font-size:1.65rem;}
+.ach .nm{font-size:.75rem;font-weight:600;margin-top:2px;}
+.ach .dc{font-size:.62rem;opacity:.65;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-thumb{background:rgba(255,183,197,.28);border-radius:10px;}
+
+/* ── login ── */
+#loginScreen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 30% -10%,#16305c 0%,var(--navy) 45%,var(--dark) 100%);overflow:hidden;}
+#lbg{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.login-box{position:relative;z-index:10;width:340px;text-align:center;}
+.lbrand{font-family:'Cormorant Garamond',serif;font-size:3rem;color:var(--sakura);
+  text-shadow:0 0 24px rgba(255,183,197,.5);margin-bottom:4px;animation:glow 3s ease-in-out infinite;}
+@keyframes glow{0%,100%{text-shadow:0 0 16px rgba(255,183,197,.35);}50%{text-shadow:0 0 34px rgba(255,183,197,.8);}}
+.ltagline{opacity:.55;font-size:.86rem;margin-bottom:26px;letter-spacing:.5px;}
+.lcard{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:20px;
+  padding:26px 26px 22px;backdrop-filter:blur(18px);box-shadow:0 16px 48px rgba(0,0,0,.38);}
+.lcard h3{font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--sakura-soft);margin-bottom:16px;}
+.lcard input{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:10px;color:#fff;padding:11px 13px;font-family:'Quicksand',sans-serif;font-size:.88rem;
+  outline:none;margin-bottom:10px;}
+.lcard input::placeholder{color:rgba(255,255,255,.35);}
+.lcard input:focus{border-color:var(--sakura);background:rgba(255,255,255,.1);}
+.lbtn{width:100%;background:linear-gradient(135deg,var(--sakura),#f08fa3);border:none;color:#071426;
+  font-weight:700;padding:11px;border-radius:10px;cursor:pointer;font-family:'Quicksand',sans-serif;
+  font-size:.88rem;margin-top:4px;transition:transform .2s,box-shadow .2s;}
+.lbtn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,183,197,.38);}
+.lswitch{margin-top:14px;font-size:.76rem;opacity:.58;}
+.lswitch span{color:var(--sakura-soft);text-decoration:underline;cursor:pointer;}
+.lerr{color:#f99;font-size:.74rem;margin-bottom:6px;min-height:18px;}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin:8px 0 16px;}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,183,197,.45);transition:background .2s;}
+.pin-dot.fill{background:var(--sakura);border-color:var(--sakura);}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px;}
+.nkey{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:11px;
+  color:#fff;font-size:1.05rem;font-family:'Quicksand',sans-serif;font-weight:600;
+  padding:13px 6px;cursor:pointer;transition:all .15s;}
+.nkey:hover{background:rgba(255,183,197,.18);border-color:rgba(255,183,197,.5);}
+.nkey.wide{grid-column:span 2;}
+
+/* ── login form ── */
+.lfield{margin-bottom:12px;text-align:left;}
+.lfield label{display:block;font-size:.74rem;opacity:.55;margin-bottom:5px;letter-spacing:.4px;}
+.lcard input{margin-bottom:0;}
+.pwrap{position:relative;}
+.pwrap input{padding-right:38px;}
+.peye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;
+  cursor:pointer;font-size:.9rem;opacity:.5;padding:2px;}
+.peye:hover{opacity:1;}
+.lforgot{font-size:.74rem;color:var(--sakura-soft);opacity:.8;cursor:pointer;text-decoration:underline;}
+.lforgot:hover{opacity:1;}
+.lsuccess{background:rgba(100,200,130,.12);border:1px solid rgba(100,200,130,.25);border-radius:8px;
+  color:#7defa0;font-size:.76rem;padding:8px 12px;margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div id="loginScreen">
+  <div id="lbg"></div>
+  <div class="login-box">
+    <div class="lbrand">🌸 Luna</div>
+    <div class="ltagline">Your peaceful little sanctuary</div>
+    <div class="lcard" id="lcard">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
+  <div class="petal-layer" id="pb"></div>
+  <div style="position:absolute;inset:0;z-index:2;pointer-events:none;" id="sparks"></div>
+  <div id="welcome">
+    <h1 id="wh">Welcome back, Luna 🌸</h1>
+    <p id="wdate"></p>
+    <p style="margin-top:4px;">Your peaceful little world is waiting for you 💙</p>
+  </div>
+  <div class="petal-layer" id="pf" style="z-index:6;"></div>
+  <div class="shell">
+    <nav>
+      <div class="brand">🌸 Luna</div>
+      <button data-t="home" class="active">🏠 Dashboard</button>
+      <button data-t="journal">📖 Sacred Logs</button>
+      <button data-t="tasks">✅ Priority Seeds</button>
+      <button data-t="lists">🗂️ Registries</button>
+      <button data-t="gallery">📷 Archives</button>
+      <button data-t="mood">🙂 Heart State</button>
+      <button data-t="goals">🎯 Dream Incubator</button>
+      <button data-t="settings">⚙️ Comforts Settings</button>
+      <div style="flex:1;"></div>
+      <button id="logoutBtn" style="opacity:.5;font-size:.78rem;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:7px 10px;background:none;color:#fff;cursor:pointer;display:flex;gap:6px;align-items:center;" onmouseover="this.style.opacity=1;this.style.color='var(--sakura-soft)'" onmouseout="this.style.opacity=.5;this.style.color='#fff'">🚪 Sign out</button>
+    </nav>
+    <main id="main"></main>
+  </div>
+</div>
+<script>
+/* ── storage ── */
+const S={
+  async get(k,fb){try{const r=await window.storage.get(k);return r?JSON.parse(r.value):fb;}catch{return fb;}},
+  async set(k,v){try{await window.storage.set(k,JSON.stringify(v));}catch{}}
+};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>(s||'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ── petals & sparks ── */
+function spawnPetals(id,n,front){
+  const c=document.getElementById(id);
+  for(let i=0;i<n;i++){
+    const p=document.createElement('div');p.className='petal';
+    const s=6+Math.random()*10;p.style.width=s+'px';p.style.height=s*.8+'px';
+    p.style.left=Math.random()*100+'%';const d=9+Math.random()*10;
+    p.style.animationDuration=d+'s';p.style.animationDelay=-Math.random()*d+'s';
+    p.style.setProperty('--d',(Math.random()*80-40)+'px');
+    p.style.opacity=front?(.5+Math.random()*.3):(.7+Math.random()*.3);
+    c.appendChild(p);
+  }
+}
+spawnPetals('pb',22,false);spawnPetals('pf',10,true);
+const sc=document.getElementById('sparks');
+for(let i=0;i<24;i++){const s=document.createElement('div');s.className='spark';
+  s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+  s.style.animationDelay=Math.random()*3+'s';sc.appendChild(s);}
+
+/* ── welcome ── */
+const now=new Date();
+document.getElementById('wdate').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+' • '+now.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+setTimeout(()=>{const w=document.getElementById('welcome');w.style.opacity='0';},1800);
+setTimeout(()=>{const w=document.getElementById('welcome');w.style.display='none';},2900);
+
+/* ── music engine ── */
+const Music=(()=>{
+  let ctx,master,reverb,nodes=[],cur='off',timer=null;
+  function boot(){
+    if(ctx)return ctx.state==='suspended'&&ctx.resume();
+    ctx=new(window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain();master.gain.value=0.45;
+    reverb=ctx.createConvolver();
+    const len=ctx.sampleRate*3,buf=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4);}
+    reverb.buffer=buf;
+    const dry=ctx.createGain();dry.gain.value=0.5;
+    const wet=ctx.createGain();wet.gain.value=0.5;
+    master.connect(dry);dry.connect(ctx.destination);
+    master.connect(reverb);reverb.connect(wet);wet.connect(ctx.destination);
+  }
+  function stop(){
+    if(timer){clearInterval(timer);timer=null;}
+    nodes.forEach(n=>{try{n.stop&&n.stop();}catch{}try{n.disconnect&&n.disconnect();}catch{}});
+    nodes=[];cur='off';
+  }
+  function note(freq,when,dur,vel=0.13){
+    const env=ctx.createGain();env.gain.setValueAtTime(0,when);
+    env.gain.linearRampToValueAtTime(vel,when+0.07);
+    env.gain.setTargetAtTime(vel*.55,when+0.07,0.35);
+    env.gain.setTargetAtTime(0,when+dur*.65,dur*.9);
+    [[1,1],[2,.15],[3,.05]].forEach(([mul,amp])=>{
+      const o=ctx.createOscillator();o.type='sine';o.frequency.value=freq*mul;
+      const g=ctx.createGain();g.gain.value=amp;
+      o.connect(g);g.connect(env);o.start(when);o.stop(when+dur+1.5);nodes.push(o,g);
+    });
+    env.connect(master);nodes.push(env);
+  }
+  // Am-F-C-G arpeggios, low and soft
+  const PROG=[[220,261.6,329.6,392],[174.6,220,261.6,349.2],[130.8,164.8,196,261.6],[196,246.9,293.7,392]];
+  function schedulePiano(type){
+    const gap=type==='lofi'?.65:.5,chordDur=2.4;
+    let beat=ctx.currentTime+.4,ci=0;
+    function chunk(){
+      const ch=PROG[ci%PROG.length];
+      ch.forEach((f,i)=>note(type==='lofi'?f*.75:f,beat+i*gap,chordDur,.13));
+      beat+=ch.length*gap+1;ci++;
+    }
+    chunk();chunk();chunk();
+    timer=setInterval(()=>{if(ctx&&cur===type)chunk();},(gap*4+1)*1000);
+  }
+  function noiseLayer(ft,ff,gv,wp){
+    const len=ctx.sampleRate*4,buf=ctx.createBuffer(1,len,ctx.sampleRate);
+    const d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+    const f=ctx.createBiquadFilter();f.type=ft;f.frequency.value=ff;
+    const g=ctx.createGain();g.gain.value=gv;
+    if(wp){const lfo=ctx.createOscillator();lfo.frequency.value=1/wp;const lg=ctx.createGain();lg.gain.value=gv*.4;lfo.connect(lg);lg.connect(g.gain);lfo.start();nodes.push(lfo,lg);}
+    src.connect(f);f.connect(g);g.connect(master);src.start();nodes.push(src,f,g);
+  }
+  function play(type){
+    stop();if(type==='off')return;boot();cur=type;
+    if(type==='rain'){noiseLayer('bandpass',1400,.16);noiseLayer('highpass',3200,.08);}
+    else if(type==='ocean'){noiseLayer('lowpass',380,.22,6);}
+    else if(type==='forest'){noiseLayer('bandpass',750,.14);noiseLayer('lowpass',280,.09,4);}
+    else if(type==='piano'||type==='lofi'){schedulePiano(type);}
+  }
+  function vol(v){if(master)master.gain.value=Math.max(0,Math.min(1.4,v));}
+  return{play,stop,vol,cur:()=>cur};
+})();
+
+/* ── emoji picker ── */
+const EMOJIS='😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😙 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🤫 🤔 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 😎 🤓 🧐 😕 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 💩 🤡 👻 👽 🤖 🎃 😺 😻 🐱 🐶 🐼 🦊 🐰 🦋 🐢 🌸 🌺 🌼 🌷 🌹 🍀 🌙 ⭐ ✨ 💫 🌈 ☀️ ☁️ 🔥 💧 ❄️ 🍰 🍩 🍓 🍵 ☕ 🍫 🧁 🎂 📖 📝 🎵 🎧 🎨 📷 🎁 💌 💖 💗 💓 💞 💕 💘 💝 ❤️ 🧡 💛 💚 💙 💜 🤍 🖤 🤎 💯 ✅ ❌ ⭐ 🎯 🏅 🏆 👍 👎 🙏 👏 🙌 💪 ✌️ 🫶'.split(' ');
+function attachEmoji(btnId,targetId){
+  const btn=document.getElementById(btnId);
+  const tgt=document.getElementById(targetId);
+  if(!btn||!tgt)return;
+  btn.onclick=e=>{
+    e.stopPropagation();
+    document.querySelector('.epop')?.remove();
+    const pop=document.createElement('div');pop.className='epop';
+    EMOJIS.forEach(em=>{const s=document.createElement('span');s.textContent=em;s.onclick=()=>{tgt.value+=em;tgt.focus();pop.remove();};pop.appendChild(s);});
+    document.body.appendChild(pop);
+    const r=btn.getBoundingClientRect();
+    pop.style.left=Math.min(r.left,window.innerWidth-268)+'px';
+    pop.style.top=(r.bottom+window.scrollY+4)+'px';
+    setTimeout(()=>{document.addEventListener('click',function h(ev){if(!pop.contains(ev.target)){pop.remove();document.removeEventListener('click',h);}});},0);
+  };
+}
+
+/* ── quotes ── */
+const QUOTES=['Bloom at your own pace.','Small progress is still progress.','You do not have to do everything today.','Rest is also part of growth.','Even the moon shines quietly in darkness.','Petals fall so new ones can bloom.','Your calm is a quiet kind of strength.','Soft days are still good days.','Breathe — you are exactly where you need to be.','Growth is rarely loud.','Let today be gentle on you.','The sky is dark so the stars can shine.','You are allowed to rest without guilt.','One step, however small, still counts.','Be patient with your own becoming.','Stillness is not the same as falling behind.','Even quiet days are part of the story.','Your pace is not a flaw.','Healing is not linear, and that is okay.','Some seasons are for resting, not blooming.'];
+const pickQ=()=>QUOTES[Math.floor(Math.random()*QUOTES.length)];
+
+/* ── state ── */
+let D={journal:[],tasks:[],lists:[],gallery:[],moods:{},goals:[],chat:[]};
+function freshChat(){return [{who:'ai',text:"Hi, I'm Sakura 🌸 I'm here to help you plan, reflect, or just talk. How are you feeling today?"}];}
+async function load(){
+  D.journal=await S.get('journal',[]);D.tasks=await S.get('tasks',[]);
+  D.lists=await S.get('lists',[]);D.gallery=await S.get('gallery',[]);
+  D.moods=await S.get('moods',{});D.goals=await S.get('goals',[]);
+  D.chat=await S.get('chat',freshChat());
+}
+
+/* ── nav ── */
+const navBtns=document.querySelectorAll('nav button[data-t]');
+navBtns.forEach(b=>b.addEventListener('click',()=>{
+  navBtns.forEach(x=>x.classList.remove('active'));b.classList.add('active');go(b.dataset.t);
+}));
+const main=document.getElementById('main');
+function go(t){
+  main.classList.remove('fade-in');void main.offsetWidth;main.classList.add('fade-in');
+  ({home:rHome,journal:rJournal,tasks:rTasks,lists:rLists,gallery:rGallery,
+    mood:rMood,goals:rGoals,settings:rSettings})[t]?.();
+}
+
+/* ══ HOME ══ */
+function rHome(){
+  const todayKey=now.toDateString(),tm=D.moods[todayKey],pend=D.tasks.filter(t=>!t.done).length;
+  const pills=[['off','🔇'],['rain','🌧️'],['ocean','🌊'],['forest','🌲'],['piano','🎹'],['lofi','🎧']];
+  main.innerHTML=`
+    <h2 class="stitle">Welcome back 🌸</h2>
+    <p class="ssub">${now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} · ${now.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</p>
+    <div class="card quote-wrap gap"><p>"${pickQ()}"</p></div>
+    <div class="card gap" style="padding:12px 16px;">
+      <div class="row" style="flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:120px;">
+          <span style="font-size:.72rem;opacity:.55;letter-spacing:.5px;">AMBIANCE</span>
+          <span id="nowlbl" style="font-size:.7rem;color:var(--sakura);"></span>
+        </div>
+        <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+          ${pills.map(([k,ic])=>`<button class="mpill" data-m="${k}">${ic}</button>`).join('')}
+          <input type="range" id="vslider" min="0" max="100" value="55" style="width:64px;margin-left:4px;">
+        </div>
+      </div>
+    </div>
+    <div class="g4 gap">
+      <div class="card"><div style="opacity:.6;font-size:.72rem;">Pending</div><div class="serif" style="font-size:1.6rem;color:var(--sakura-soft);">${pend}</div></div>
+      <div class="card"><div style="opacity:.6;font-size:.72rem;">Sacred Logs</div><div class="serif" style="font-size:1.6rem;color:var(--sakura-soft);">${D.journal.length}</div></div>
+      <div class="card"><div style="opacity:.6;font-size:.72rem;">Memories</div><div class="serif" style="font-size:1.6rem;color:var(--sakura-soft);">${D.gallery.length}</div></div>
+      <div class="card"><div style="opacity:.6;font-size:.72rem;">Heart State</div><div style="font-size:1.6rem;">${tm||'—'}</div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><strong style="color:var(--sakura-soft);font-size:.85rem;">Recent Sacred Logs</strong>
+        ${D.journal.slice(-3).reverse().map(j=>`<div class="li"><div><div style="font-size:.83rem;">${esc(j.title||'Untitled')}</div><div style="opacity:.45;font-size:.68rem;">${j.date}</div></div></div>`).join('')||'<div class="empty">No entries yet 🌸</div>'}
+      </div>
+      <div class="card"><strong style="color:var(--sakura-soft);font-size:.85rem;">Active Dreams</strong>
+        ${D.goals.slice(0,3).map(g=>`<div class="li"><div style="flex:1;"><div style="font-size:.83rem;">${esc(g.title)}</div><div class="bar-bg" style="margin-top:4px;"><div class="bar" style="width:${g.progress}%;"></div></div></div></div>`).join('')||'<div class="empty">No dreams yet 🌙</div>'}
+      </div>
+    </div>`;
+  const updPills=()=>{
+    main.querySelectorAll('.mpill').forEach(b=>b.classList.toggle('on',b.dataset.m===Music.cur()));
+    const nm={off:'',rain:'Rain 🌧️',ocean:'Ocean 🌊',forest:'Forest 🌲',piano:'Soft Piano 🎹',lofi:'Lo-fi 🎧'};
+    const lbl=document.getElementById('nowlbl');if(lbl)lbl.textContent=Music.cur()==='off'?'▶ '+nm[Music.cur()]||'':'▶ '+nm[Music.cur()];
+  };
+  main.querySelectorAll('.mpill').forEach(b=>b.onclick=async()=>{Music.play(b.dataset.m);await S.set('mPref',b.dataset.m);updPills();});
+  document.getElementById('vslider').oninput=async e=>{const v=Number(e.target.value)/100;Music.vol(v*1.1);await S.set('mVol',v);};
+  S.get('mVol',.55).then(v=>{const sl=document.getElementById('vslider');if(sl)sl.value=Math.round(v*100);});
+  updPills();
+}
+
+/* ══ JOURNAL ══ */
+function rJournal(){
+  main.innerHTML=`
+    <h2 class="stitle">Sacred Logs 📖</h2><p class="ssub">A quiet place for your thoughts</p>
+    <div class="card gap">
+      <input id="jt" placeholder="Title..." style="margin-bottom:8px;">
+      <textarea id="jb" rows="3" placeholder="What's on your mind?" style="margin-bottom:8px;"></textarea>
+      <div class="row">
+        <button class="ebtn" id="jemoji">😊</button>
+        <select id="jcat"><option>Reflections</option><option>Study</option><option>Ideas</option><option>Memories</option><option>Random thoughts</option></select>
+        <button class="btn" id="jadd">Save entry</button>
+      </div>
+    </div>
+    <input id="jsearch" placeholder="Search entries..." style="margin-bottom:12px;">
+    <div id="jlist" class="g2"></div>`;
+  attachEmoji('jemoji','jb');
+  document.getElementById('jadd').onclick=async()=>{
+    const b=document.getElementById('jb').value.trim();if(!b)return;
+    D.journal.push({id:uid(),title:document.getElementById('jt').value.trim(),body:b,cat:document.getElementById('jcat').value,date:now.toLocaleDateString()});
+    await S.set('journal',D.journal);rJournal();
+  };
+  document.getElementById('jsearch').oninput=e=>drawJournal(e.target.value);
+  drawJournal('');
+}
+function drawJournal(f=''){
+  const el=document.getElementById('jlist');
+  const items=D.journal.filter(j=>(j.title+j.body).toLowerCase().includes(f.toLowerCase())).slice().reverse();
+  el.innerHTML=items.map(j=>`<div class="card"><div class="row"><strong style="font-size:.85rem;">${esc(j.title||'Untitled')}</strong><button class="icon-btn" data-dj="${j.id}">✕</button></div><span class="tag">${j.cat}</span><p style="font-size:.83rem;opacity:.85;margin:7px 0 3px;">${esc(j.body)}</p><div style="opacity:.45;font-size:.68rem;">${j.date}</div></div>`).join('')||'<div class="empty">No entries match 🌸</div>';
+  el.querySelectorAll('[data-dj]').forEach(b=>b.onclick=async()=>{D.journal=D.journal.filter(j=>j.id!==b.dataset.dj);await S.set('journal',D.journal);drawJournal(document.getElementById('jsearch').value);});
+}
+
+/* ══ TASKS ══ */
+function rTasks(){
+  const done=D.tasks.filter(t=>t.done).length,pct=D.tasks.length?Math.round(done/D.tasks.length*100):0;
+  main.innerHTML=`
+    <h2 class="stitle">Priority Seeds ✅</h2><p class="ssub">${done}/${D.tasks.length} complete</p>
+    <div class="bar-bg gap"><div class="bar" style="width:${pct}%;"></div></div>
+    <div class="card row gap" style="flex-wrap:wrap;gap:8px;">
+      <input id="tn" placeholder="Add a task..." style="flex:1;min-width:140px;">
+      <button class="ebtn" id="temoji">😊</button>
+      <select id="tpri" style="width:100px;"><option>Low</option><option selected>Medium</option><option>High</option></select>
+      <input id="tdue" type="date" style="width:140px;">
+      <button class="btn" id="tadd">Add</button>
+    </div>
+    <div id="tlist"></div>`;
+  attachEmoji('temoji','tn');
+  document.getElementById('tadd').onclick=async()=>{
+    const t=document.getElementById('tn').value.trim();if(!t)return;
+    D.tasks.push({id:uid(),text:t,done:false,pri:document.getElementById('tpri').value,due:document.getElementById('tdue').value});
+    await S.set('tasks',D.tasks);rTasks();
+  };
+  drawTasks();
+}
+function drawTasks(){
+  const el=document.getElementById('tlist');
+  el.innerHTML=D.tasks.slice().reverse().map(t=>`<div class="card li" style="margin-bottom:8px;"><input type="checkbox" data-ct="${t.id}"${t.done?' checked':''}><div style="flex:1;${t.done?'opacity:.45;text-decoration:line-through;':''}">${esc(t.text)}</div><span class="tag">${t.pri}</span>${t.due?`<span style="opacity:.45;font-size:.68rem;">${t.due}</span>`:''}<button class="icon-btn" data-dt="${t.id}">✕</button></div>`).join('')||'<div class="empty">No tasks yet 🌸</div>';
+  el.querySelectorAll('[data-ct]').forEach(c=>c.onchange=async()=>{D.tasks.find(t=>t.id===c.dataset.ct).done=c.checked;await S.set('tasks',D.tasks);rTasks();});
+  el.querySelectorAll('[data-dt]').forEach(b=>b.onclick=async()=>{D.tasks=D.tasks.filter(t=>t.id!==b.dataset.dt);await S.set('tasks',D.tasks);rTasks();});
+}
+
+/* ══ LISTS ══ */
+function rLists(){
+  main.innerHTML=`
+    <h2 class="stitle">Registries 🗂️</h2><p class="ssub">Shopping, books, places — anything</p>
+    <div class="card row gap"><input id="ln" placeholder="New list name..."><button class="btn" id="ladd">Create</button></div>
+    <div id="lgrid" class="g2"></div>`;
+  document.getElementById('ladd').onclick=async()=>{
+    const n=document.getElementById('ln').value.trim();if(!n)return;
+    D.lists.push({id:uid(),name:n,items:[]});await S.set('lists',D.lists);rLists();
+  };
+  drawLists();
+}
+function drawLists(){
+  const el=document.getElementById('lgrid');
+  el.innerHTML=D.lists.map(l=>`<div class="card"><div class="row"><strong>${esc(l.name)}</strong><button class="icon-btn" data-dl="${l.id}">✕</button></div><div>${l.items.map((it,i)=>`<div class="li"><span style="flex:1;">${esc(it)}</span><button class="icon-btn" data-dli="${l.id}|${i}">✕</button></div>`).join('')||'<div class="empty" style="padding:10px 0;">Empty</div>'}</div><div class="row" style="margin-top:8px;gap:6px;"><input data-ifor="${l.id}" placeholder="Add item..."><button class="ghost" data-abi="${l.id}">Add</button></div></div>`).join('')||'<div class="empty">No lists yet 🌸</div>';
+  el.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{D.lists=D.lists.filter(l=>l.id!==b.dataset.dl);await S.set('lists',D.lists);drawLists();});
+  el.querySelectorAll('[data-dli]').forEach(b=>b.onclick=async()=>{const[lid,i]=b.dataset.dli.split('|');D.lists.find(l=>l.id===lid).items.splice(i,1);await S.set('lists',D.lists);drawLists();});
+  el.querySelectorAll('[data-abi]').forEach(b=>b.onclick=async()=>{const inp=el.querySelector(`[data-ifor="${b.dataset.abi}"]`);const v=inp.value.trim();if(!v)return;D.lists.find(l=>l.id===b.dataset.abi).items.push(v);await S.set('lists',D.lists);drawLists();});
+}
+
+/* ══ GALLERY ══ */
+function rGallery(){
+  main.innerHTML=`
+    <h2 class="stitle">Archives 📷</h2><p class="ssub">Upload a photo or paste an image link</p>
+    <div class="card gap">
+      <label class="uplabel">📷 Choose photo from device<input type="file" id="gfile" accept="image/*" style="display:none;"></label>
+      <div id="gpreview" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"></div>
+      <div style="opacity:.4;font-size:.7rem;margin:8px 0 4px;">— or paste an image URL —</div>
+      <input id="gurl" placeholder="Image URL..." style="margin-bottom:6px;">
+      <input id="gcap" placeholder="Caption..." style="margin-bottom:8px;">
+      <button class="btn" id="gadd">Save memory</button>
+    </div>
+    <div id="ggrid" class="ggrid"></div>`;
+  let pending=null;
+  document.getElementById('gfile').onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{
+      const maxW=700,sc=Math.min(1,maxW/img.width),cv=document.createElement('canvas');
+      cv.width=img.width*sc;cv.height=img.height*sc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      pending=cv.toDataURL('image/jpeg',.78);
+      document.getElementById('gpreview').innerHTML=`<img src="${pending}" style="height:60px;border-radius:8px;">`;
+    };img.src=r.result;};r.readAsDataURL(f);
+  };
+  document.getElementById('gadd').onclick=async()=>{
+    const url=pending||document.getElementById('gurl').value.trim();const cap=document.getElementById('gcap').value.trim();
+    if(!url)return;D.gallery.push({id:uid(),url,cap,date:now.toLocaleDateString()});
+    await S.set('gallery',D.gallery);pending=null;rGallery();
+  };
+  drawGallery();
+}
+function drawGallery(){
+  const el=document.getElementById('ggrid');
+  el.innerHTML=D.gallery.slice().reverse().map(g=>`<div class="card" style="padding:8px;"><img src="${esc(g.url)}" onerror="this.style.display='none'"><div style="font-size:.7rem;opacity:.8;margin-top:5px;">${esc(g.cap)}</div><div class="row" style="margin-top:3px;"><span style="opacity:.4;font-size:.62rem;">${g.date}</span><button class="icon-btn" data-dg="${g.id}">✕</button></div></div>`).join('')||'<div class="empty">No memories yet 🌸</div>';
+  el.querySelectorAll('[data-dg]').forEach(b=>b.onclick=async()=>{D.gallery=D.gallery.filter(g=>g.id!==b.dataset.dg);await S.set('gallery',D.gallery);drawGallery();});
+}
+
+/* ══ MOOD ══ */
+// Main moods shown always
+const MAIN_MOODS=[
+  ['😀','Happy'],['😌','Calm'],['🤩','Excited'],['😔','Sad'],['😴','Tired'],
+  ['🥰','Loved'],['😤','Frustrated'],['😰','Anxious'],['🤗','Grateful'],['🥲','Emotional'],
+];
+// Extra moods revealed by +
+const EXTRA_MOODS=[
+  ['😁','Joyful'],['😂','Laughing'],['🤩','Thrilled'],['😇','Peaceful'],['🥳','Celebrating'],
+  ['😍','Inspired'],['🤭','Shy'],['🤔','Thoughtful'],['😶','Numb'],['😏','Confident'],
+  ['😬','Nervous'],['😑','Blank'],['🙄','Bored'],['😮','Surprised'],['😲','Shocked'],
+  ['🤯','Overwhelmed'],['😤','Annoyed'],['😠','Angry'],['🤬','Furious'],['😢','Crying'],
+  ['😭','Heartbroken'],['😖','Stressed'],['😩','Exhausted'],['😫','Drained'],['🥺','Vulnerable'],
+  ['😷','Unwell'],['🤒','Sick'],['🤕','In pain'],['🥴','Dizzy'],['🫠','Melting'],
+  ['🤑','Motivated'],['😎','Confident'],['🧐','Focused'],['🤓','Productive'],['💪','Strong'],
+  ['🫶','Loving'],['🙏','Thankful'],['✨','Glowing'],['🌸','Blooming'],['🌙','Dreamy'],
+  ['☀️','Bright'],['🌈','Hopeful'],['🍃','Fresh'],['💧','Cleansed'],['🔥','Energised'],
+];
+
+function rMood(){
+  const todayKey=now.toDateString();
+  const sel=D.moods[todayKey]||'';
+  main.innerHTML=`
+    <h2 class="stitle">Heart State 🙂</h2>
+    <p class="ssub">How are you feeling today?${sel?` — You chose ${sel}`:''}</p>
+    <div class="card gap">
+      <div style="font-size:.72rem;opacity:.5;letter-spacing:.5px;margin-bottom:10px;">MAIN MOODS</div>
+      <div class="mood-grid" id="mainMoods">
+        ${MAIN_MOODS.map(m=>`<button class="mbtn2${sel===m[0]?' on':''}" data-mood="${m[0]}" title="${m[1]}">
+          <span class="mico">${m[0]}</span><span class="mlbl">${m[1]}</span>
+        </button>`).join('')}
+        <button class="mbtn2 more-btn" id="moreBtn">
+          <span class="mico">＋</span><span class="mlbl">More</span>
+        </button>
+      </div>
+      <div id="extraMoods" style="display:none;margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px;">
+        <div style="font-size:.72rem;opacity:.5;letter-spacing:.5px;margin-bottom:10px;">MORE FEELINGS</div>
+        <div class="mood-grid">
+          ${EXTRA_MOODS.map(m=>`<button class="mbtn2${sel===m[0]?' on':''}" data-mood="${m[0]}" title="${m[1]}">
+            <span class="mico">${m[0]}</span><span class="mlbl">${m[1]}</span>
+          </button>`).join('')}
+        </div>
+        <button class="ghost" id="lessBtn" style="margin-top:10px;width:100%;font-size:.78rem;">Show less ▲</button>
+      </div>
+    </div>
+    <div class="card">
+      <strong style="color:var(--sakura-soft);font-size:.85rem;">Recent history</strong>
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:12px;">
+        ${Object.entries(D.moods).slice(-21).reverse().map(([d,m])=>`<div style="text-align:center;cursor:default;" title="${d}">
+          <div style="font-size:1.5rem;">${m}</div>
+          <div style="opacity:.45;font-size:.6rem;margin-top:2px;">${d.split(' ').slice(1,4).join(' ')}</div>
+        </div>`).join('')||'<div class="empty">No moods logged yet — pick one above 🌸</div>'}
+      </div>
+    </div>`;
+
+  const logMood=async(emoji)=>{D.moods[now.toDateString()]=emoji;await S.set('moods',D.moods);rMood();};
+  main.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>logMood(b.dataset.mood));
+
+  document.getElementById('moreBtn').onclick=()=>{
+    document.getElementById('extraMoods').style.display='block';
+    document.getElementById('moreBtn').style.display='none';
+  };
+  document.getElementById('lessBtn').onclick=()=>{
+    document.getElementById('extraMoods').style.display='none';
+    document.getElementById('moreBtn').style.display='flex';
+  };
+}
+
+/* ══ GOALS / DREAM INCUBATOR ══ */
+const BADGES=[
+  {icon:'🌱',name:'First Sprout',desc:'Planted your very first dream',test:d=>d.goals.length>=1},
+  {icon:'🌸',name:'Sakura Bloom',desc:'Fully achieved a personal goal',test:d=>d.goals.some(g=>g.progress>=100)},
+  {icon:'🧭',name:'Star Navigator',desc:'Created 3 or more dreams',test:d=>d.goals.length>=3},
+  {icon:'🏆',name:'Cozy Mastery',desc:'Logged moods 5 or more days',test:d=>Object.keys(d.moods).length>=5},
+];
+function rGoals(){
+  const earned=BADGES.filter(b=>b.test(D));
+  main.innerHTML=`
+    <h2 class="stitle">Dream Incubator 🎯</h2><p class="ssub">Plant a dream, tend it, and watch it bloom</p>
+    <div class="card gap">
+      <div style="opacity:.55;font-size:.72rem;margin-bottom:10px;letter-spacing:.5px;">ACHIEVEMENTS</div>
+      <div class="g4">
+        ${BADGES.map(b=>{const got=earned.includes(b);return`<div class="ach" style="opacity:${got?1:.3};"><div class="ico">${b.icon}</div><div class="nm">${b.name}</div><div class="dc">${b.desc}</div></div>`;}).join('')}
+      </div>
+    </div>
+    <div class="card gap">
+      <div style="opacity:.55;font-size:.72rem;margin-bottom:10px;letter-spacing:.5px;">PLANT A NEW DREAM</div>
+      <div class="row" style="gap:8px;margin-bottom:8px;">
+        <input id="gtitle" placeholder="What dream will you plant?" style="flex:1;">
+        <button class="ebtn" id="gemoji">😊</button>
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:140px;">
+          <span style="font-size:.7rem;opacity:.5;white-space:nowrap;">From</span>
+          <input id="gfrom" type="date">
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:140px;">
+          <span style="font-size:.7rem;opacity:.5;white-space:nowrap;">To</span>
+          <input id="gto" type="date">
+        </div>
+        <button class="btn" id="gadd2">Plant dream</button>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+      <div style="opacity:.5;font-size:.72rem;">ACTIVE DREAMS (${D.goals.length})</div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto;">
+        <span style="font-size:.68rem;opacity:.45;">Filter:</span>
+        <input type="date" id="fFrom" style="width:128px;font-size:.71rem;padding:5px 8px;">
+        <span style="opacity:.4;font-size:.7rem;">→</span>
+        <input type="date" id="fTo" style="width:128px;font-size:.71rem;padding:5px 8px;">
+      </div>
+    </div>
+    <div id="goalgrid"></div>`;
+  attachEmoji('gemoji','gtitle');
+  document.getElementById('gadd2').onclick=async()=>{
+    const title=document.getElementById('gtitle').value.trim();if(!title)return;
+    D.goals.push({id:uid(),title,progress:0,from:document.getElementById('gfrom').value,to:document.getElementById('gto').value});
+    await S.set('goals',D.goals);rGoals();
+  };
+  const fd=()=>drawGoals(document.getElementById('fFrom').value,document.getElementById('fTo').value);
+  document.getElementById('fFrom').oninput=fd;document.getElementById('fTo').oninput=fd;
+  drawGoals('','');
+}
+function drawGoals(ff='',ft=''){
+  const el=document.getElementById('goalgrid');
+  let goals=D.goals;
+  if(ff)goals=goals.filter(g=>g.from&&g.from>=ff);
+  if(ft)goals=goals.filter(g=>g.to&&g.to<=ft);
+  goals.forEach(g=>{ if(!g.swot) g.swot={s:'',w:'',o:'',t:'',plan:''}; });
+  el.innerHTML=goals.map(g=>`<div class="card gap">
+    <div class="row"><strong style="font-size:.9rem;">${esc(g.title)}</strong><button class="icon-btn" data-dgo="${g.id}">✕</button></div>
+    ${(g.from||g.to)?`<div style="opacity:.45;font-size:.68rem;margin-bottom:5px;">${g.from?'From '+g.from:''}${g.from&&g.to?' → ':''}${g.to?'To '+g.to:''}</div>`:''}
+    <div class="bar-bg"><div class="bar" style="width:${g.progress}%;"></div></div>
+    <div class="row" style="margin-top:7px;margin-bottom:14px;"><span style="font-size:.72rem;opacity:.65;">${g.progress}%${g.progress>=100?' 🌸':''}</span><input type="range" min="0" max="100" value="${g.progress}" data-rg="${g.id}" style="width:110px;"></div>
+
+    <div style="opacity:.55;font-size:.7rem;letter-spacing:.5px;margin-bottom:8px;">🧭 SWOT ANALYSIS</div>
+    <div class="swot-frame">
+      <div class="swot-quad">
+        <div class="swot-box swot-s">
+          <div class="swot-h">💪 Strengths</div>
+          <textarea data-sw="${g.id}|s" rows="3" placeholder="What's already working in your favor?">${esc(g.swot.s)}</textarea>
+        </div>
+        <div class="swot-box swot-w">
+          <div class="swot-h">⚠️ Weaknesses</div>
+          <textarea data-sw="${g.id}|w" rows="3" placeholder="What might hold you back?">${esc(g.swot.w)}</textarea>
+        </div>
+        <div class="swot-box swot-o">
+          <div class="swot-h">🌱 Opportunities</div>
+          <textarea data-sw="${g.id}|o" rows="3" placeholder="What could help you move forward?">${esc(g.swot.o)}</textarea>
+        </div>
+        <div class="swot-box swot-t">
+          <div class="swot-h">🌩️ Threats</div>
+          <textarea data-sw="${g.id}|t" rows="3" placeholder="What risks or obstacles exist?">${esc(g.swot.t)}</textarea>
+        </div>
+      </div>
+    </div>
+    <div class="swot-box swot-plan" style="margin-top:10px;">
+      <div class="swot-h">🌸 How can I manage this?</div>
+      <textarea data-sw="${g.id}|plan" rows="2" placeholder="Your plan to lean on strengths, fix weaknesses, grab opportunities, and guard against threats...">${esc(g.swot.plan)}</textarea>
+    </div>
+  </div>`).join('')||'<div class="empty">Incubator is empty. Let your future desires bloom 🌙</div>';
+
+  el.querySelectorAll('[data-dgo]').forEach(b=>b.onclick=async()=>{D.goals=D.goals.filter(g=>g.id!==b.dataset.dgo);await S.set('goals',D.goals);rGoals();});
+  el.querySelectorAll('[data-rg]').forEach(r=>r.oninput=async()=>{
+    D.goals.find(g=>g.id===r.dataset.rg).progress=Number(r.value);await S.set('goals',D.goals);
+    const ff=document.getElementById('fFrom')?.value||'',ft=document.getElementById('fTo')?.value||'';drawGoals(ff,ft);
+  });
+  let saveTimer=null;
+  el.querySelectorAll('[data-sw]').forEach(ta=>ta.oninput=()=>{
+    const [gid,field]=ta.dataset.sw.split('|');
+    const goal=D.goals.find(x=>x.id===gid);if(!goal)return;
+    if(!goal.swot)goal.swot={s:'',w:'',o:'',t:'',plan:''};
+    goal.swot[field]=ta.value;
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(()=>S.set('goals',D.goals),500);
+  });
+}
+
+/* ══ SETTINGS ══ */
+function rSettings(){
+  main.innerHTML=`
+    <h2 class="stitle">Comforts Settings ⚙️</h2><p class="ssub">Make this space feel like yours</p>
+    <div class="card g2 gap">
+      <div><div style="opacity:.7;font-size:.8rem;margin-bottom:6px;">Petal density</div><input type="range" min="0" max="40" value="22" id="prange"></div>
+      <div><div style="opacity:.7;font-size:.8rem;margin-bottom:6px;">Data</div><button class="ghost" id="clrdata">Clear all my data</button></div>
+    </div>
+    <div class="card"><div style="opacity:.6;font-size:.8rem;">✨ Your data saves automatically. Music lives on the Dashboard.</div></div>`;
+  document.getElementById('prange').oninput=e=>{document.getElementById('pb').innerHTML='';spawnPetals('pb',Number(e.target.value),false);};
+  document.getElementById('clrdata').onclick=async()=>{
+    if(!confirm('Clear all data?'))return;
+    for(const k of['journal','tasks','lists','gallery','moods','goals','chat'])await S.set(k,k==='moods'?{}:[]);
+    await load();rSettings();
+  };
+}
+
+/* ══ LOGIN SYSTEM ══ */
+const LS=document.getElementById('loginScreen');
+const LCARD=document.getElementById('lcard');
+const APP=document.getElementById('app');
+
+spawnPetals('lbg',28,false);
+
+async function checkExistingUser(){
+  const user=await S.get('luna_user',null);
+  user ? showLogin(false) : showSignup();
+}
+
+function showSignup(){
+  LCARD.innerHTML=`
+    <h3 style="margin-bottom:18px;">Create your account</h3>
+    <div class="lfield">
+      <label>Your Name</label>
+      <input id="sname" type="text" placeholder="e.g. Luna" autocomplete="name">
+    </div>
+    <div class="lfield">
+      <label>Email address</label>
+      <input id="semail" type="email" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="lfield">
+      <label>Password</label>
+      <div class="pwrap"><input id="spw" type="password" placeholder="Create a password" autocomplete="new-password"><button class="peye" id="eye1" type="button">👁</button></div>
+    </div>
+    <div class="lfield">
+      <label>Confirm Password</label>
+      <div class="pwrap"><input id="spw2" type="password" placeholder="Re-enter password" autocomplete="new-password"><button class="peye" id="eye2" type="button">👁</button></div>
+    </div>
+    <div class="lerr" id="serr"></div>
+    <button class="lbtn" id="lsignup">Create Account 🌸</button>
+    <div class="lswitch">Already have an account? <span id="goLogin">Sign in</span></div>`;
+
+  toggleEye('eye1','spw'); toggleEye('eye2','spw2');
+  document.getElementById('goLogin').onclick=()=>showLogin(false);
+  document.getElementById('lsignup').onclick=async()=>{
+    const name=document.getElementById('sname').value.trim();
+    const email=document.getElementById('semail').value.trim();
+    const pw=document.getElementById('spw').value;
+    const pw2=document.getElementById('spw2').value;
+    const err=document.getElementById('serr');
+    if(!name){err.textContent='Please enter your name';return;}
+    if(!email||!email.includes('@')){err.textContent='Please enter a valid email';return;}
+    if(pw.length<6){err.textContent='Password must be at least 6 characters';return;}
+    if(pw!==pw2){err.textContent='Passwords do not match';return;}
+    await S.set('luna_user',{name,email,cred:btoa(unescape(encodeURIComponent(pw)))});
+    enterApp(name);
+  };
+}
+
+function showLogin(showForgot){
+  LCARD.innerHTML=`
+    <h3 style="margin-bottom:18px;">Sign in to Luna</h3>
+    ${showForgot?`<div class="lsuccess">Password reset — please sign in with your new password 🌸</div>`:''}
+    <div class="lfield">
+      <label>Email address</label>
+      <input id="lemail" type="email" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="lfield">
+      <label>Password</label>
+      <div class="pwrap"><input id="lpw" type="password" placeholder="Enter your password" autocomplete="current-password"><button class="peye" id="leye" type="button">👁</button></div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-bottom:4px;">
+      <span class="lforgot" id="goForgot">Forgot password?</span>
+    </div>
+    <div class="lerr" id="lerr"></div>
+    <button class="lbtn" id="lenter">Sign In 🌸</button>
+    <div class="lswitch">New here? <span id="goSignup">Create account</span></div>`;
+
+  toggleEye('leye','lpw');
+  document.getElementById('goSignup').onclick=showSignup;
+  document.getElementById('goForgot').onclick=showForgotPw;
+
+  const doLogin=async()=>{
+    const email=document.getElementById('lemail').value.trim();
+    const pw=document.getElementById('lpw').value;
+    const err=document.getElementById('lerr');
+    const user=await S.get('luna_user',null);
+    if(!user){err.textContent='No account found. Please sign up first.';return;}
+    if(email.toLowerCase()!==user.email.toLowerCase()){err.textContent='Email not found.';return;}
+    if(btoa(unescape(encodeURIComponent(pw)))!==user.cred){err.textContent='Incorrect password. Try again.';return;}
+    enterApp(user.name);
+  };
+  document.getElementById('lenter').onclick=doLogin;
+  document.getElementById('lpw').onkeydown=e=>{if(e.key==='Enter')doLogin();};
+}
+
+function showForgotPw(){
+  LCARD.innerHTML=`
+    <h3 style="margin-bottom:6px;">Reset password</h3>
+    <p style="font-size:.8rem;opacity:.6;margin-bottom:16px;">Enter your email and a new password.</p>
+    <div class="lfield">
+      <label>Email address</label>
+      <input id="femail" type="email" placeholder="you@example.com">
+    </div>
+    <div class="lfield">
+      <label>New Password</label>
+      <div class="pwrap"><input id="fnpw" type="password" placeholder="New password"><button class="peye" id="feye1" type="button">👁</button></div>
+    </div>
+    <div class="lfield">
+      <label>Confirm New Password</label>
+      <div class="pwrap"><input id="fnpw2" type="password" placeholder="Confirm new password"><button class="peye" id="feye2" type="button">👁</button></div>
+    </div>
+    <div class="lerr" id="ferr"></div>
+    <button class="lbtn" id="freset">Reset Password</button>
+    <div class="lswitch"><span id="goBack">← Back to sign in</span></div>`;
+
+  toggleEye('feye1','fnpw'); toggleEye('feye2','fnpw2');
+  document.getElementById('goBack').onclick=()=>showLogin(false);
+  document.getElementById('freset').onclick=async()=>{
+    const email=document.getElementById('femail').value.trim();
+    const pw=document.getElementById('fnpw').value;
+    const pw2=document.getElementById('fnpw2').value;
+    const err=document.getElementById('ferr');
+    const user=await S.get('luna_user',null);
+    if(!user||email.toLowerCase()!==user.email.toLowerCase()){err.textContent='Email not found.';return;}
+    if(pw.length<6){err.textContent='Password must be at least 6 characters';return;}
+    if(pw!==pw2){err.textContent='Passwords do not match';return;}
+    user.cred=btoa(unescape(encodeURIComponent(pw)));
+    await S.set('luna_user',user);
+    showLogin(true);
+  };
+}
+
+function toggleEye(btnId,inputId){
+  const btn=document.getElementById(btnId);const inp=document.getElementById(inputId);
+  if(!btn||!inp)return;
+  btn.onclick=()=>{inp.type=inp.type==='password'?'text':'password';btn.textContent=inp.type==='password'?'👁':'🙈';};
+}
+
+function enterApp(name){
+  LS.style.transition='opacity .8s';LS.style.opacity='0';
+  setTimeout(()=>{LS.style.display='none';APP.style.display='block';if(window._enterApp)window._enterApp(name);},800);
+}
+
+document.getElementById('logoutBtn').onclick=async()=>{
+  if(!confirm('Sign out of Luna?'))return;
+  Music.stop();APP.style.display='none';
+  LS.style.cssText='opacity:1;display:flex;';showLogin(false);
+};
+
+(async()=>{
+  await load();
+  window._enterApp=async(name)=>{
+    const wh=document.getElementById('wh');if(wh)wh.textContent=`Welcome back, ${name} 🌸`;
+    rHome();
+    const sp=await S.get('mPref','off');const sv=await S.get('mVol',.55);
+    if(sp&&sp!=='off'){const go=()=>{Music.play(sp);Music.vol(sv*1.1);document.removeEventListener('click',go);};document.addEventListener('click',go);}
+  };
+  await checkExistingUser();
+})();
+</script>
+</body>
+</html>
